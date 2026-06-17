@@ -1,0 +1,5 @@
+* Auto-applied on queue manager start (mounted into /etc/mqm).
+* Enables one-way TLS on the developer app channel — CPI's IBM MQ adapter
+* requires a cipher suite. SSLCAUTH(OPTIONAL) means CPI only needs to trust
+* the server cert; no client certificate is required.
+ALTER CHANNEL(DEV.APP.SVRCONN) CHLTYPE(SVRCONN) SSLCIPH(ANY_TLS12_OR_HIGHER) SSLCAUTH(OPTIONAL)

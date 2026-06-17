@@ -25,6 +25,11 @@ services:
       - "${MQ_CONSOLE_PORT:-9443}:9443"    # web console (local only — do not expose via SCC)
     volumes:
       - ibmmq-data:/mnt/mqm               # persist the queue manager across restarts
+      # Server TLS cert → the container builds the QM key repository from this and
+      # enables TLS. Generate it first with: bash scripts/setup-tls.sh
+      - ./tls:/etc/mqm/pki/keys/mqcert:ro
+      # Auto-applied MQSC: turns on TLS for the app channel on every start.
+      - ./mqsc/tls.mqsc:/etc/mqm/tls.mqsc:ro
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "chkmqhealthy"]

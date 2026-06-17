@@ -36,24 +36,37 @@ Then add a **Resource** (`.*`, sub-paths) and confirm the row shows green.
 
 ## CPI IBM MQ adapter settings
 
-| Setting        | Value                         |
-|----------------|-------------------------------|
-| Queue Manager  | `QM1`                         |
-| Channel        | `DEV.APP.SVRCONN`             |
-| Host           | `ibmmq-lab` *(bare hostname — no scheme)* |
-| Port           | `1414`                        |
-| Proxy Type     | On-Premise                    |
-| Location ID    | your SCC value                |
-| Destination / Queue | `DEV.QUEUE.1`            |
-| Authentication | User Name/Password            |
-| Credential Name| `LAB_IBMMQ_CREDS`             |
-| TLS            | Off (the SCC tunnel encrypts) |
+The IBM MQ adapter **requires TLS** (the SSL Cipher Suite field is mandatory), so
+the queue manager runs with a self-signed server cert and the app channel has TLS
+enabled. Generate the cert before first start: `bash scripts/setup-tls.sh`.
+
+| Setting             | Value                                   |
+|---------------------|-----------------------------------------|
+| Transport Protocol  | **TCP/IP** *(client mode — not WebSphereMQ/bindings)* |
+| Queue Manager       | `QM1`                                   |
+| Channel             | `DEV.APP.SVRCONN`                       |
+| Host                | `ibmmq-lab` *(bare hostname — no scheme)* |
+| Port                | `1414`                                  |
+| Proxy Type          | On-Premise                              |
+| Location ID         | your SCC value                          |
+| Application Name     | anything, e.g. `CPI-LAB` (optional)    |
+| Destination / Queue | `DEV.QUEUE.1`                           |
+| Authentication      | User Name/Password                      |
+| Credential Name     | `LAB_IBMMQ_CREDS`                       |
+| **SSL Cipher Suite**| a TLS 1.2 suite, e.g. `TLS_RSA_WITH_AES_256_CBC_SHA256` or `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384` |
+
+The channel uses `SSLCIPH(ANY_TLS12_OR_HIGHER)`, so it accepts any TLS 1.2+ suite
+CPI offers — pick one from the adapter dropdown.
 
 ### Security Material to create in CPI
 
-**User Credentials** named `LAB_IBMMQ_CREDS` — User `app`, Password = the
-`MQ_APP_PASSWORD` you set in `.env`. (Monitor → Security Material → Create →
-User Credentials.) The IBM MQ adapter references it by **Credential Name**.
+1. **User Credentials** `LAB_IBMMQ_CREDS` — User `app`, Password = the
+   `MQ_APP_PASSWORD` from `.env`. Referenced by **Credential Name**.
+
+2. **Trust the server cert** — import `tls/tls.crt` (the public cert produced by
+   `scripts/setup-tls.sh`) into **Manage Keystore → Add → Certificate**. This is
+   one-way TLS: CPI must trust the queue manager's cert; no client cert needed
+   (`SSLCAUTH(OPTIONAL)`).
 
 > Connections come in on channel **DEV.APP.SVRCONN** as user `app`. The dev image
 > requires `MQ_APP_PASSWORD` to be set for that channel to accept connections.

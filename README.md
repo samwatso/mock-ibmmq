@@ -40,13 +40,23 @@ generic substitute.
 ## Quick start
 
 ```bash
-bash scripts/setup.sh     # create .env, set MQ_APP_PASSWORD / MQ_ADMIN_PASSWORD
+bash scripts/setup.sh     # create .env + generate the server TLS cert
 npm run lab:ibmmq         # start the queue manager (first boot ~1-2 min)
 npm run lab:ibmmq:test    # put + get a message on DEV.QUEUE.1
 npm run lab:ibmmq:ui      # open the MQ web console (https://localhost:9443)
 ```
 
 Then expose it to CPI — see **[CLOUD-CONNECTOR.md](CLOUD-CONNECTOR.md)**.
+
+## TLS
+
+CPI's IBM MQ adapter **requires TLS**, so the queue manager runs with a
+self-signed server cert and the `DEV.APP.SVRCONN` channel has TLS enabled
+(`SSLCIPH(ANY_TLS12_OR_HIGHER)`, one-way — no client cert needed). `setup.sh`
+generates the cert into `tls/` (gitignored). To connect CPI, import the public
+cert **`tls/tls.crt`** into Manage Keystore and set any TLS 1.2 cipher suite in
+the adapter. This also makes the mock a more faithful stand-in — real enterprise
+IBM MQ is almost always TLS-secured.
 
 > **Apple Silicon note:** IBM's published image has no arm64 build, so it runs
 > under amd64 emulation (Docker Desktop + Rosetta) — set in `docker-compose.yml`.

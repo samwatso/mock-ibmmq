@@ -15,6 +15,9 @@ else
   echo ".env already exists — skipping."
 fi
 
+# Generate the server TLS cert (CPI's IBM MQ adapter requires TLS).
+bash "$SCRIPT_DIR/setup-tls.sh"
+
 echo ""
 echo "Next steps:"
 echo "  1. Edit .env — set MQ_APP_PASSWORD / MQ_ADMIN_PASSWORD"
