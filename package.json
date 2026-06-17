@@ -1,0 +1,15 @@
+{
+  "name": "mock-ibmmq",
+  "version": "1.0.0",
+  "description": "Disposable IBM MQ queue manager for SAP Integration Suite lab testing. Stand-in for a customer's on-premise IBM MQ, exposed to CPI via SAP Cloud Connector.",
+  "scripts": {
+    "setup": "bash scripts/setup.sh",
+    "lab:ibmmq": "docker compose up -d",
+    "lab:ibmmq:down": "docker compose down",
+    "lab:ibmmq:logs": "docker compose logs -f",
+    "lab:ibmmq:test": "bash scripts/mq-test.sh",
+    "lab:ibmmq:ui": "open https://localhost:9443/ibmmq/console/",
+    "lab:health": "bash scripts/health.sh"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,37 @@
+services:
+
+  # ── IBM MQ (developer edition) ───────────────────────────────────────────────
+  # Stand-in for a customer's on-premise IBM MQ queue manager. The dev image
+  # boots a ready queue manager (QM1) with developer objects:
+  #   queues   : DEV.QUEUE.1 / .2 / .3, DEV.DEAD.LETTER.QUEUE
+  #   channels : DEV.APP.SVRCONN (apps), DEV.ADMIN.SVRCONN (admin)
+  #   topic    : DEV.BASE.TOPIC
+  #   users    : app (MQ_APP_PASSWORD), admin (MQ_ADMIN_PASSWORD)
+  # Exposed to BTP Integration Suite over TCP via SAP Cloud Connector.
+  ibmmq:
+    image: icr.io/ibm-messaging/mq:latest
+    container_name: lab-ibmmq
+    # IBM's published image has no arm64 build, so on Apple Silicon we run it
+    # under amd64 emulation (Docker Desktop + Rosetta). Slower to boot but works.
+    # On an amd64 host you can remove this line.
+    platform: linux/amd64
+    environment:
+      LICENSE:           accept            # required, or the container exits
+      MQ_QMGR_NAME:      ${MQ_QMGR_NAME:-QM1}
+      MQ_APP_PASSWORD:   ${MQ_APP_PASSWORD:-}     # password for the 'app' user (CPI connects as this)
+      MQ_ADMIN_PASSWORD: ${MQ_ADMIN_PASSWORD:-}   # password for 'admin' user + web console
+    ports:
+      - "${MQ_PORT:-1414}:1414"            # MQI listener — SCC internal host:port -> localhost:1414
+      - "${MQ_CONSOLE_PORT:-9443}:9443"    # web console (local only — do not expose via SCC)
+    volumes:
+      - ibmmq-data:/mnt/mqm               # persist the queue manager across restarts
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "chkmqhealthy"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+volumes:
+  ibmmq-data:
